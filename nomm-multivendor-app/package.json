@@ -58,7 +58,7 @@
     "@react-native-community/netinfo": "11.4.1",
     "@react-native-firebase/app": "^23.5.0",
     "@react-native-firebase/messaging": "^23.5.0",
-    "@react-native-google-signin/google-signin": "^12.2.1",
+    "@react-native-google-signin/google-signin": "^17.0.0",
     "@react-navigation/bottom-tabs": "^6.5.20",
     "@react-navigation/elements": "^1.2.1",
     "@react-navigation/native": "^6.0.6",
