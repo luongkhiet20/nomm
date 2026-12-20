@@ -1,6 +1,7 @@
 const express = require('express')
 const config = require('../config/env')
 const { getDatabaseHealth } = require('../config/database')
+const { getPubSubHealth } = require('../graphql/pubsub')
 const { extractAuthContext } = require('../utils/auth')
 
 const router = express.Router()
@@ -10,8 +11,16 @@ router.get('/health', (_req, res) => {
   const ok = db.status === 'connected'
   res.status(ok ? 200 : 503).json({
     status: ok ? 'ok' : 'degraded',
+    environment: config.nodeEnv,
     database: db.database,
     dbStatus: db.status,
+    storage: {
+      provider: 'cloudflare-r2',
+      configured: config.r2.isConfigured,
+      bucket: config.r2.isConfigured ? config.r2.bucketName : null
+    },
+    pubsub: getPubSubHealth(),
+    uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString()
   })
 })

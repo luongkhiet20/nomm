@@ -13,33 +13,39 @@ Secure Node.js + Express + Apollo GraphQL + WebSocket Subscriptions + Mongoose b
    ```bash
    npm run verify:db
    ```
-4. Seed demo data (idempotent — only inserts into empty collections):
+4. Verify Cloudflare R2 object storage (upload, public read, delete):
+   ```bash
+   npm run verify:r2
+   ```
+5. Seed demo data (idempotent — only inserts into empty collections):
    ```bash
    npm run seed
    ```
-5. Start the API server:
+6. Start the API server:
    ```bash
    npm run dev
    ```
-6. Run integration, security & WebSocket tests:
+7. Run integration, security & WebSocket tests:
    ```bash
    npm test
    ```
 
-## Production Hosting Environment Variables (Railway / Render / VPS)
+## Production Hosting Environment Variables (Railway / Render)
 
-Set these environment variables in your hosting dashboard (never hardcode in source):
+Set these environment variables in your hosting dashboard (never hardcode in source or commit `.env`):
 
 - `NODE_ENV=production`
 - `PORT=8001` (or platform-provided `PORT`)
-- `MONGO_URI=mongodb+srv://<least_privilege_user>:<password>@<cluster>/nomm?retryWrites=true&w=majority`
+- `MONGO_URI=mongodb+srv://<nomm_api_user>:<password>@<cluster>/nomm?retryWrites=true&w=majority`
 - `MONGO_DB_NAME=nomm`
 - `JWT_SECRET=<strong-64-char-random-secret>`
 - `JWT_EXPIRES_IN=7d`
 - `PUBLIC_TOKEN_SECRET=<another-strong-64-char-random-secret>`
 - `PUBLIC_TOKEN_EXPIRES_IN=1h`
-- `CORS_ORIGIN=https://your-admin-domain.com,https://your-web-domain.com`
-- Optional integrations: `GOOGLE_MAPS_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `S3_BUCKET_NAME`, `S3_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+- `CORS_ORIGIN=https://your-admin-domain.com,https://your-web-domain.com` (wildcard `*` is blocked in production)
+- Cloudflare R2: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME=nomm`, `R2_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`, `R2_PUBLIC_URL=https://pub-<hash>.r2.dev` (or Custom Domain in production), `R2_MAX_FILE_SIZE_MB=5`
+- Optional Redis Cloud (Upstash TLS `rediss://` for multi-instance GraphQL Subscriptions): `REDIS_URL`
+- Optional integrations: `GOOGLE_MAPS_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`
 
 ## Connecting `nomm-multivendor-app`
 

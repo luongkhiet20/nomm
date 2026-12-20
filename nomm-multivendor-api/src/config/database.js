@@ -6,8 +6,11 @@ mongoose.set('strictQuery', true)
 const sanitizeErrorMessage = (err) => {
   if (!err) return 'Unknown database error'
   const raw = err.message || String(err)
-  // Strip any credentials or connection URIs from error logs
-  return raw.replace(/mongodb(\+srv)?:\/\/[^\s]+/gi, 'mongodb://<redacted>')
+  // Strip any credentials, connection URIs, or tokens from error logs
+  return raw
+    .replace(/mongodb(\+srv)?:\/\/[^\s]+/gi, 'mongodb://<redacted>')
+    .replace(/rediss?:\/\/[^\s]+/gi, 'redis://<redacted>')
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer <redacted>')
 }
 
 let listenersAttached = false

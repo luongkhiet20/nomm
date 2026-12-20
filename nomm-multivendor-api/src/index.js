@@ -11,13 +11,14 @@ const { SubscriptionServer } = require('subscriptions-transport-ws')
 
 const config = require('./config/env')
 const { connectDatabase, disconnectDatabase, sanitizeErrorMessage } = require('./config/database')
+const { closePubSub } = require('./graphql/pubsub')
 const typeDefs = require('./graphql/typeDefs')
 const resolvers = require('./graphql/resolvers')
 const { extractAuthContext } = require('./utils/auth')
 const restRoutes = require('./routes/restRoutes')
 
 const createCorsOptions = () => {
-  if (config.corsOrigin === '*') {
+  if (!config.isProduction && config.corsOrigin === '*') {
     return { origin: true, credentials: true }
   }
   const allowed = config.corsOrigin.split(',').map((o) => o.trim()).filter(Boolean)
@@ -121,7 +122,7 @@ async function startServer() {
   )
 
   await new Promise((resolve) => {
-    httpServer.listen(config.port, resolve)
+    httpServer.listen(config.port, '0.0.0.0', resolve)
   })
 
   console.log(
@@ -133,11 +134,19 @@ async function startServer() {
     if (shuttingDown) return
     shuttingDown = true
     console.log(`[API] Received ${signal}. Shutting down gracefully...`)
+    const forceTimer = setTimeout(() => {
+      console.error('[API] Forced shutdown after timeout')
+      process.exit(1)
+    }, 10000)
+    forceTimer.unref()
+
     try {
       subscriptionServer.close()
       await apolloServer.stop()
       await new Promise((resolve) => httpServer.close(resolve))
+      await closePubSub()
       await disconnectDatabase()
+      clearTimeout(forceTimer)
       process.exit(0)
     } catch (err) {
       console.error(`[API] Shutdown error: ${sanitizeErrorMessage(err)}`)

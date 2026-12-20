@@ -8,10 +8,12 @@
     "dev": "node --watch src/index.js",
     "seed": "node scripts/seed.js",
     "verify:db": "node scripts/verify-db.js",
+    "verify:r2": "node scripts/verify-r2.js",
     "test": "node scripts/test-api.js"
   },
   "dependencies": {
     "@apollo/server": "^4.11.3",
+    "@aws-sdk/client-s3": "^3.1194.0",
     "@graphql-tools/schema": "^10.0.15",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
@@ -19,8 +21,10 @@
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
     "graphql": "^16.10.0",
+    "graphql-redis-subscriptions": "^2.7.0",
     "graphql-subscriptions": "^2.0.0",
     "helmet": "^8.0.0",
+    "ioredis": "^6.2.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5",
     "subscriptions-transport-ws": "^0.11.0",
