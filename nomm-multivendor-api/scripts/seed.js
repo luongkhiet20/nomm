@@ -106,7 +106,7 @@ async function seedIfEmpty() {
 
     if ((await Restaurant.countDocuments()) === 0) {
       const rest = await Restaurant.create({
-        name: 'Nomm Demo Kitchen',
+        name: 'nomm Demo Kitchen',
         slug: 'nomm-demo-kitchen',
         orderPrefix: 'NOM',
         address: '123 Demo Street, District 1, Ho Chi Minh City',
@@ -169,7 +169,7 @@ async function seedIfEmpty() {
 
     if ((await Banner.countDocuments()) === 0) {
       await Banner.create({
-        title: 'Welcome to Nomm',
+        title: 'Welcome to nomm',
         description: 'Fast food delivery powered by MongoDB Atlas',
         action: 'navigate',
         screen: 'Menu'

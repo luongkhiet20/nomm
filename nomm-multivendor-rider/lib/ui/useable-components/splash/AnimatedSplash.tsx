@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 /**
- * AnimatedSplash — Enatega animated splash screen (dark + light, all screen sizes)
+ * AnimatedSplash — Nomm animated splash screen (dark + light, all screen sizes)
  *
  * A 1:1 port of the approved splash, rendered natively with Reanimated.
  * - Theme follows the system automatically (useColorScheme)
@@ -35,20 +35,20 @@ const THEMES = {
   dark: {
     bg: ["#111c33", "#0b1225", "#070d1e"] as const,
     wordmark: WM_WHITE,
-    ring: "rgba(110,224,122,0.85)",
-    underline: "#6ee07a",
+    ring: "rgba(255,107,0,0.85)",
+    underline: "#FF6B00",
     orbOpacity: 1,
   },
   light: {
-    bg: ["#ffffff", "#f4f8f5", "#e7efe9"] as const,
+    bg: ["#ffffff", "#FFF8F1", "#FFF3E0"] as const,
     wordmark: WM_NAVY,
-    ring: "rgba(47,164,87,0.75)",
-    underline: "#3fb85a",
+    ring: "rgba(255,107,0,0.75)",
+    underline: "#D84315",
     orbOpacity: 0.8,
   },
 };
 
-const GREEN = "#5ecf72";
+const GREEN = "#FF6B00";
 const OUT_CUBIC = Easing.out(Easing.cubic);
 const IN_CUBIC = Easing.in(Easing.cubic);
 const INOUT_CUBIC = Easing.inOut(Easing.cubic);

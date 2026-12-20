@@ -2,9 +2,10 @@ import { useEffect } from 'react'
 import useEnvVars from '../../environment'
 import * as amplitude from '@amplitude/analytics-react-native'
 
+let amplitudeInitializedKey = null
+
 const Analytics = () => {
   const { AMPLITUDE_API_KEY } = useEnvVars()
-  let isInitialized = false
   const apiKey = AMPLITUDE_API_KEY
 
   const events = {
@@ -47,11 +48,12 @@ const Analytics = () => {
 
   const initialize = async() => {
     try {
-      if (isInitialized || !apiKey) {
+      if (!apiKey || amplitudeInitializedKey === apiKey) {
         return
       }
       amplitude.init(apiKey, undefined, {
         migrateLegacyData: false,
+        disableCookies: true,
         trackingOptions: {
           adid: false,
           appSetId: false,
@@ -66,7 +68,7 @@ const Analytics = () => {
           platform: false
         }
       })
-      isInitialized = true
+      amplitudeInitializedKey = apiKey
     } catch (error) {
       console.log('Amplitude init error', error)
     }
@@ -75,11 +77,9 @@ const Analytics = () => {
   const identify = async(options, userId) => {
     try {
       await initialize()
-      if (!isInitialized) return
+      if (!apiKey || amplitudeInitializedKey !== apiKey) return
 
       const properties = options
-
-      if (!apiKey) return
       if (userId) {
         amplitude.setUserId(userId)
       }
@@ -96,11 +96,9 @@ const Analytics = () => {
   const track = async(event, options) => {
     try {
       await initialize()
-      if (!isInitialized) return
+      if (!apiKey || amplitudeInitializedKey !== apiKey) return
 
       const properties = options
-
-      if (!apiKey) return
 
       if (properties) {
         await amplitude.track(event, properties)

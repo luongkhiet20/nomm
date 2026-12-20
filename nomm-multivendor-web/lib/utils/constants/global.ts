@@ -9,7 +9,7 @@ import {
 import { ISeverityStyles } from "../interfaces/toast.interface";
 
 // Prices
-export const APP_NAME = "Nomm";
+export const APP_NAME = "nomm";
 export const LOGO_URL = "/";
 
 export const MIN_PRICE = 0.0;

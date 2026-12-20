@@ -34,7 +34,6 @@ import CustomApartmentIcon from '../../assets/SVG/imageComponents/CustomApartmen
 import MainModalize from '../../components/Main/Modalize/MainModalize'
 import { getErrorMessage, sortRestaurantsByOpenStatus } from '../../utils/customFunctions'
 import useGeocoding from '../../ui/hooks/useGeocoding'
-import ForceUpdate from '../../components/Update/ForceUpdate'
 
 import useNetworkStatus from '../../utils/useNetworkStatus'
 import ModalDropdown from '../../components/Picker/ModalDropdown'
@@ -539,10 +538,6 @@ function Main(props) {
                       windowSize={7}
                       refreshControl={refreshControl}
                     />
-                  ) : !location ? (
-                    <View style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center', paddingHorizontal: 20 }}>
-                      <Spinner backColor='transparent' />
-                    </View>
                   ) : (
                     <StateView
                       title={isCustomerDemoMode
@@ -555,7 +550,6 @@ function Main(props) {
                     />
                   )}
                 </View>
-                <ForceUpdate />
               </View>
             </View>
             <MainModalize modalRef={modalRef} currentTheme={currentTheme} isLoggedIn={isLoggedIn} addressIcons={addressIcons} modalHeader={modalHeader} modalFooter={modalFooter} setAddressLocation={setAddressLocation} profile={profile} location={location} />

@@ -148,7 +148,7 @@ export const startBackgroundLocation = async (config: BackgroundConfig) => {
     deferredUpdatesInterval: 10000,
     showsBackgroundLocationIndicator: true,
     foregroundService: {
-      notificationTitle: "Nomm delivery tracking",
+      notificationTitle: "nomm delivery tracking",
       notificationBody: "Sharing your location for active deliveries",
       killServiceOnDestroy: false,
     },

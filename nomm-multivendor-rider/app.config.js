@@ -9,9 +9,9 @@ const androidGoogleMapsApiKey =
 
 module.exports = {
   expo: {
-    name: 'Nomm Rider',
+    name: 'nomm Rider',
     description:
-      "Nomm Rider is a delivery rider app built in React Native using Expo for iOS and Android.",
+      "nomm Rider is a delivery rider app built in React Native using Expo for iOS and Android.",
     version: '1.1.95',
     slug: 'food-delivery-rider-multivendor',
     orientation: 'portrait',
@@ -26,7 +26,7 @@ module.exports = {
         'expo-location',
         {
           locationAlwaysAndWhenInUsePermission:
-            'Nomm Rider uses your precise location during active deliveries so customers and dispatchers can follow delivery progress even when the app is not in use.',
+            'nomm Rider uses your precise location during active deliveries so customers and dispatchers can follow delivery progress even when the app is not in use.',
           isIosBackgroundLocationEnabled: true,
           isAndroidBackgroundLocationEnabled: true,
           isAndroidForegroundServiceEnabled: true
@@ -40,7 +40,7 @@ module.exports = {
           // a 1x1 transparent PNG — only the background color shows. The animated
           // pin / wordmark is drawn by the JS AnimatedSplash component, whose
           // first frame uses these same colors so the handoff shows no flash.
-          backgroundColor: '#f4f8f5', // light
+          backgroundColor: '#FFF8F1', // light
           image: './lib/assets/images/splashTransparent.png',
           imageWidth: 1,
           resizeMode: 'contain',

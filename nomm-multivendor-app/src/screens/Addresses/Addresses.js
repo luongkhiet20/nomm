@@ -150,7 +150,7 @@ function Addresses() {
         return null
       }
     })
-  }, [navigation, isEditMode, t, currentTheme, selectedAddresses, loadingAddressMutation, profile?.Addresses])
+  }, [navigation, isEditMode, t, currentTheme, selectedAddresses, loadingAddressMutation, profile?.addresses])
 
   const addressIcons = {
     House: CustomHomeIcon,
@@ -199,16 +199,17 @@ function Addresses() {
   }
 
   const editMyAddress = (address) => {
-    const [longitude, latitude] = address.location.coordinates
+    const [longitude, latitude] = address.location?.coordinates || [0, 0]
     setDeleteModalVisible(false)
     navigation.navigate('AddNewAddress', {
       id: address._id,
-      longitude: +longitude, // Convert string to number
+      longitude: +longitude,
       latitude: +latitude,
+      deliveryAddress: address.deliveryAddress,
+      label: address.label,
+      details: address.details,
       prevScreen: 'Addresses'
     })
-
-    // setSelectedAddressId(null)
   }
 
   const confirmSingleDelete = async () => {

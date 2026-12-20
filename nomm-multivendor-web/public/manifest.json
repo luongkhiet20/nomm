@@ -1,7 +1,7 @@
 {
-  "name": "Nomm MultiVendor",
+  "name": "nomm",
   "id":"/",
-  "short_name": "Nomm",
+  "short_name": "nomm",
   "description": "A Progressive Web App built with Next.js",
   "start_url": "/",
   "background_color": "#000",

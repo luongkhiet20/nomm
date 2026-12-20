@@ -955,10 +955,10 @@
       "locationError": "We could not access your location. Search for a city instead."
     },
     "journey": {
-      "eyebrow": "How Nomm moves",
+      "eyebrow": "How nomm moves",
       "title": "From your city,",
       "accent": "to your doorstep.",
-      "bagAlt": "Nomm delivery bag",
+      "bagAlt": "nomm delivery bag",
       "stages": {
         "choose": {
           "title": "Choose",
@@ -975,16 +975,16 @@
       }
     },
     "cta": {
-      "label": "Work with Nomm",
+      "label": "Work with nomm",
       "business": {
         "eyebrow": "For businesses",
-        "title": "Grow with Enatega.",
+        "title": "Grow with nomm.",
         "body": "Bring your store closer to more customers.",
         "action": "Become a partner"
       },
       "rider": {
         "eyebrow": "For riders",
-        "title": "Ride with Enatega.",
+        "title": "Ride with nomm.",
         "body": "Deliver on your schedule.",
         "action": "Become a rider"
       }

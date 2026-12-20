@@ -26,11 +26,11 @@ module.exports = () => {
   ]
 
   return {
-    name: 'Nomm',
+    name: 'nomm',
     scheme: 'nommmultivendor',
     version: '1.1.42',
     description:
-      "Nomm is a food ordering app built in React Native using Expo for iOS and Android.",
+      "nomm is a food ordering app built in React Native using Expo for iOS and Android.",
     slug: 'nommmultivendor',
     owner: 'ninjas_code',
     experiments: {
@@ -93,7 +93,7 @@ module.exports = () => {
       color: '#FF6B00',
       icon: './assets/not-icon.png',
       androidMode: 'default',
-      androidCollapsedTitle: 'Nomm'
+      androidCollapsedTitle: 'nomm'
     },
     android: {
       versionCode: 145,
@@ -176,7 +176,7 @@ module.exports = () => {
         'expo-location',
         {
           locationAlwaysAndWhenInUsePermission:
-            'Allow Nomm to use your location.'
+            'Allow nomm to use your location.'
         }
       ],
       '@react-native-firebase/app',
@@ -221,7 +221,7 @@ module.exports = () => {
       liveActivity: {
         appGroupId: 'group.com.nomm.multivendor.shared',
         appScheme: 'nommmultivendor',
-        brandName: 'Nomm',
+        brandName: 'nomm',
         primaryColor: '#FF6B00',
         accentColor: '#D84315',
         logoResourceName: 'enatega_logo',

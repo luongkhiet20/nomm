@@ -6,7 +6,16 @@ import React, {
   useRef,
   useEffect
 } from 'react'
-import { View, Text, TouchableOpacity, Image, Alert } from 'react-native'
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  Image,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform
+} from 'react-native'
 import { LocationContext } from '../../context/Location'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -18,44 +27,66 @@ import { customMapStyle } from '../../utils/customMapStyles'
 import darkMapStyle from '../../utils/DarkMapStyles'
 import { useTranslation } from 'react-i18next'
 import SearchModal from '../../components/Address/SearchModal'
-import { Feather } from '@expo/vector-icons'
+import { Feather, Ionicons } from '@expo/vector-icons'
 import ModalDropdown from '../../components/Picker/ModalDropdown'
 import { useNavigation } from '@react-navigation/native'
-import MapView, { PROVIDER_GOOGLE, Marker } from 'react-native-maps'
+import MapView, { PROVIDER_GOOGLE } from 'react-native-maps'
 import screenOptions from './screenOptions'
 import { useLocation } from '../../ui/hooks'
 import UserContext from '../../context/User'
 import useGeocoding from '../../ui/hooks/useGeocoding'
+import { FlashMessage } from '../../ui/FlashMessage/FlashMessage'
 import blackmarker from '../../assets/images/user.png'
 
-// Default location if current location can't be retrieved
-const DEFAULT_LATITUDE = 33.95
-const DEFAULT_LONGITUDE = 73.56
-const LATITUDE_DELTA = 0.035
-const LONGITUDE_DELTA = 0.035
+// Default location if current location can't be retrieved (Ho Chi Minh City)
+const DEFAULT_LATITUDE = 10.7769
+const DEFAULT_LONGITUDE = 106.7009
+const LATITUDE_DELTA = 0.02
+const LONGITUDE_DELTA = 0.02
+
+const isValidCoordinate = (lat, lng) =>
+  Number.isFinite(Number(lat)) &&
+  Number.isFinite(Number(lng)) &&
+  Math.abs(Number(lat)) <= 90 &&
+  Math.abs(Number(lng)) <= 180 &&
+  !(Number(lat) === 0 && Number(lng) === 0)
 
 export default function AddNewAddress(props) {
   const { isLoggedIn } = useContext(UserContext)
   const { getAddress } = useGeocoding()
   const [searchModalVisible, setSearchModalVisible] = useState(false)
   const [cityModalVisible, setCityModalVisible] = useState(false)
-  const [mapReady, setMapReady] = useState(false)
+  const [, setMapReady] = useState(false)
+  const [addressError, setAddressError] = useState('')
+  const [locationNotice, setLocationNotice] = useState('')
 
-  const { longitude, latitude, id, prevScreen } = props?.route.params || {}
+  const params = props?.route?.params || {}
+  const {
+    longitude,
+    latitude,
+    id,
+    prevScreen,
+    deliveryAddress: initialDeliveryAddress,
+    label: initialLabel,
+    details: initialDetails
+  } = params
+
+  const hasValidRouteCoords = isValidCoordinate(latitude, longitude)
 
   const [initialLocation, setInitialLocation] = useState({
-    latitude: latitude || DEFAULT_LATITUDE,
-    longitude: longitude || DEFAULT_LONGITUDE
+    latitude: hasValidRouteCoords ? Number(latitude) : DEFAULT_LATITUDE,
+    longitude: hasValidRouteCoords ? Number(longitude) : DEFAULT_LONGITUDE
   })
 
   const [selectedValue, setSelectedValue] = useState({
     city: '',
-    address: '',
+    address: initialDeliveryAddress || '',
     latitude: initialLocation.latitude,
     longitude: initialLocation.longitude
   })
   const { setLocation } = useContext(LocationContext)
   const mapRef = useRef()
+  const isManualEditRef = useRef(Boolean(initialDeliveryAddress))
   const { t, i18n } = useTranslation()
 
   const themeContext = useContext(ThemeContext)
@@ -68,145 +99,201 @@ export default function AddNewAddress(props) {
   const navigation = useNavigation()
   const { getCurrentLocation } = useLocation()
 
-  const setCurrentLocation = async () => {
-    try {
-      const { coords, error } = await getCurrentLocation()
-      if (!error && coords) {
-        // Update initial location and map view
-        const newLocation = {
-          latitude: coords.latitude,
-          longitude: coords.longitude
+  const reverseGeocodeCoords = useCallback(
+    async(lat, lng, { overwriteAddress = true } = {}) => {
+      try {
+        const response = await getAddress(lat, lng)
+        setSelectedValue((prev) => ({
+          city: response.city || prev.city,
+          address: overwriteAddress
+            ? response.formattedAddress || prev.address
+            : prev.address || response.formattedAddress || '',
+          latitude: lat,
+          longitude: lng
+        }))
+        if (response.formattedAddress) {
+          setAddressError('')
         }
-        
-        setInitialLocation(newLocation)
-        
-        // Update selected value with geocoded address
-        const response = await getAddress(coords.latitude, coords.longitude)
-        setSelectedValue({
-          city: response.city,
-          address: response.formattedAddress,
-          latitude: coords.latitude,
-          longitude: coords.longitude
-        })
-
-        // Animate map to current location
-        if (mapRef.current) {
-          mapRef.current.animateToRegion({
-            latitude: coords.latitude,
-            longitude: coords.longitude,
-            latitudeDelta: LATITUDE_DELTA,
-            longitudeDelta: LONGITUDE_DELTA
-          }, 1000)
-        }
-      } else {
-        // Handle error getting location
-        Alert.alert(
-          t('locationError'),
-          t('unableToGetLocation'),
-          [{ text: t('ok') }]
-        )
+      } catch (error) {
+        console.log('Reverse geocode unavailable, manual input still allowed:', error?.message)
+        setSelectedValue((prev) => ({
+          ...prev,
+          latitude: lat,
+          longitude: lng
+        }))
       }
-    } catch (error) {
-      console.error('Error setting current location:', error)
-      Alert.alert(
-        t('locationError'),
-        t('unableToGetLocation'),
-        [{ text: t('ok') }]
-      )
-    }
-  }
+    },
+    [getAddress]
+  )
+
+  const setCurrentLocation = useCallback(
+    async({ silent = false } = {}) => {
+      try {
+        const { coords, error } = await getCurrentLocation({ preferStored: false })
+        if (!error && coords && isValidCoordinate(coords.latitude, coords.longitude)) {
+          setLocationNotice('')
+          isManualEditRef.current = false
+          const newLocation = {
+            latitude: coords.latitude,
+            longitude: coords.longitude
+          }
+          setInitialLocation(newLocation)
+
+          if (mapRef.current) {
+            mapRef.current.animateToRegion(
+              {
+                latitude: coords.latitude,
+                longitude: coords.longitude,
+                latitudeDelta: LATITUDE_DELTA,
+                longitudeDelta: LONGITUDE_DELTA
+              },
+              800
+            )
+          }
+
+          await reverseGeocodeCoords(coords.latitude, coords.longitude, {
+            overwriteAddress: true
+          })
+        } else {
+          setLocationNotice(t('unableToGetLocation'))
+          if (!silent) {
+            FlashMessage({ message: t('unableToGetLocation') })
+          }
+        }
+      } catch (error) {
+        console.log('Error setting current location:', error?.message)
+        setLocationNotice(t('unableToGetLocation'))
+        if (!silent) {
+          FlashMessage({ message: t('unableToGetLocation') })
+        }
+      }
+    },
+    [getCurrentLocation, reverseGeocodeCoords, t]
+  )
 
   useLayoutEffect(() => {
     navigation.setOptions(
       screenOptions({
-        title: t('addAddress'),
+        title: id ? t('editAddress') : t('addAddress'),
         fontColor: currentTheme.newFontcolor,
         backColor: currentTheme.newheaderBG,
         iconColor: currentTheme.newIconColor,
         lineColor: currentTheme.newIconColor,
-        setCurrentLocation,
+        setCurrentLocation: () => setCurrentLocation({ silent: false }),
         locationPrevScreen: prevScreen
       })
     )
-  }, [prevScreen])
+  }, [navigation, prevScreen, id, currentTheme, setCurrentLocation, t])
 
-  // Fetch current location on component mount
+  // On mount: use passed coords if provided, otherwise try GPS silently without blocking manual input
   useEffect(() => {
-    setCurrentLocation()
-  }, [])
-
-  const onSelectCity = (item) => {
-    setCoordinates({
-      latitude: +item.latitude,
-      longitude: +item.longitude
-    }, false)  // Don't tilt when selecting city
-    setCityModalVisible(false)
-  }
-
-  const onRegionChangeComplete = useCallback(async (coordinates) => {
-    try {
-      const response = await getAddress(
-        coordinates.latitude,
-        coordinates.longitude
-      )
-      setSelectedValue({
-        city: response.city,
-        address: response.formattedAddress,
-        latitude: coordinates.latitude,
-        longitude: coordinates.longitude
+    if (hasValidRouteCoords) {
+      reverseGeocodeCoords(Number(latitude), Number(longitude), {
+        overwriteAddress: !initialDeliveryAddress
       })
-    } catch (error) {
-      console.log('Error fetching address:', error)
+    } else {
+      setCurrentLocation({ silent: true })
     }
   }, [])
 
+  const onSelectCity = (item) => {
+    isManualEditRef.current = false
+    setSelectedValue((prev) => ({
+      ...prev,
+      city: item.name || prev.city,
+      latitude: Number(item.latitude),
+      longitude: Number(item.longitude)
+    }))
+    setCoordinates(
+      {
+        latitude: Number(item.latitude),
+        longitude: Number(item.longitude)
+      },
+      false
+    )
+    setCityModalVisible(false)
+  }
+
+  const onRegionChangeComplete = useCallback(
+    async(coordinates) => {
+      if (!isValidCoordinate(coordinates?.latitude, coordinates?.longitude)) return
+      if (isManualEditRef.current) {
+        setSelectedValue((prev) => ({
+          ...prev,
+          latitude: coordinates.latitude,
+          longitude: coordinates.longitude
+        }))
+        return
+      }
+      await reverseGeocodeCoords(coordinates.latitude, coordinates.longitude, {
+        overwriteAddress: true
+      })
+    },
+    [reverseGeocodeCoords]
+  )
+
   const setCoordinates = useCallback((location, shouldTilt = false) => {
     if (mapRef.current) {
-      // Regular position change without tilt
       if (!shouldTilt) {
-        mapRef.current.animateToRegion({
-          latitude: location.latitude,
-          longitude: location.longitude,
-          latitudeDelta: 0.01, // Closer zoom, but not too close
-          longitudeDelta: 0.01
-        }, 500)
-      } 
-      // Optional 3D view with tilt
-      else {
-        mapRef.current.animateCamera({
-          center: {
+        mapRef.current.animateToRegion(
+          {
             latitude: location.latitude,
-            longitude: location.longitude
+            longitude: location.longitude,
+            latitudeDelta: 0.01,
+            longitudeDelta: 0.01
           },
-          pitch: 45,
-          heading: 0,
-          zoom: 18,
-          altitude: 0
-        }, { duration: 1000 })
+          500
+        )
+      } else {
+        mapRef.current.animateCamera(
+          {
+            center: {
+              latitude: location.latitude,
+              longitude: location.longitude
+            },
+            pitch: 45,
+            heading: 0,
+            zoom: 18,
+            altitude: 0
+          },
+          { duration: 1000 }
+        )
       }
     }
   }, [])
 
   const onSelectLocation = () => {
+    const trimmedAddress = String(selectedValue.address || '').trim()
+    if (!trimmedAddress) {
+      setAddressError(t('DeliveryAddressIsRequired'))
+      return
+    }
+    setAddressError('')
+
+    const lat = Number(selectedValue.latitude)
+    const lng = Number(selectedValue.longitude)
+    const safeLat = Number.isFinite(lat) ? lat : DEFAULT_LATITUDE
+    const safeLng = Number.isFinite(lng) ? lng : DEFAULT_LONGITUDE
+
     setLocation({
-      label: 'Location',
-      deliveryAddress: selectedValue.address,
-      latitude: selectedValue.latitude,
-      longitude: selectedValue.longitude,
-      city: selectedValue.city
+      label: initialLabel || 'Location',
+      deliveryAddress: trimmedAddress,
+      latitude: safeLat,
+      longitude: safeLng,
+      city: selectedValue.city || ''
     })
+
     if (isLoggedIn) {
       navigation.navigate('SaveAddress', {
         locationData: {
           id,
-          label: 'Location',
-          deliveryAddress: selectedValue.address,
-          latitude: selectedValue.latitude,
-          longitude: selectedValue.longitude,
-          city: selectedValue.city,
-          prevScreen: props?.route.params.prevScreen
-            ? props?.route.params.prevScreen
-            : null
+          label: initialLabel || 'Location',
+          deliveryAddress: trimmedAddress,
+          details: initialDetails || '',
+          latitude: safeLat,
+          longitude: safeLng,
+          city: selectedValue.city || '',
+          prevScreen: prevScreen || null
         }
       })
     } else {
@@ -215,9 +302,13 @@ export default function AddNewAddress(props) {
   }
 
   return (
-    <>
+    <KeyboardAvoidingView
+      style={styles().flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'android' ? 80 : 0}
+    >
       <View style={styles().flex}>
-        <View style={[styles().mapView, { height: '55%', zIndex: -10 }]}>
+        <View style={[styles().mapView, { height: '48%', zIndex: 0 }]}>
           <MapView
             ref={mapRef}
             provider={PROVIDER_GOOGLE}
@@ -229,9 +320,7 @@ export default function AddNewAddress(props) {
               longitudeDelta: LONGITUDE_DELTA
             }}
             customMapStyle={
-              themeContext.ThemeValue === 'Dark' 
-                ? darkMapStyle 
-                : customMapStyle
+              themeContext.ThemeValue === 'Dark' ? darkMapStyle : customMapStyle
             }
             onRegionChangeComplete={onRegionChangeComplete}
             showsBuildings={true}
@@ -251,7 +340,7 @@ export default function AddNewAddress(props) {
             mapType='standard'
             onMapReady={() => setMapReady(true)}
           />
-          
+
           {/* Marker overlay with pointer events disabled */}
           <View style={styles().mainContainer} pointerEvents='none'>
             <Image
@@ -264,102 +353,177 @@ export default function AddNewAddress(props) {
               }}
             />
           </View>
-          
+
           {/* Zoom buttons for easier control */}
           <View style={styles().zoomButtonsContainer}>
             <TouchableOpacity
               style={styles(currentTheme).zoomButton}
               onPress={() => {
                 if (mapRef.current) {
-                  // Toggle between top-down and 3D tilted view
-                  mapRef.current.animateCamera({
-                    center: {
-                      latitude: selectedValue.latitude,
-                      longitude: selectedValue.longitude
+                  mapRef.current.animateCamera(
+                    {
+                      center: {
+                        latitude: selectedValue.latitude,
+                        longitude: selectedValue.longitude
+                      },
+                      pitch: 45,
+                      zoom: 18,
+                      heading: 0
                     },
-                    pitch: 45, // Tilted view
-                    zoom: 18,
-                    heading: 0
-                  }, { duration: 1000 })
+                    { duration: 1000 }
+                  )
                 }
               }}
             >
-              <TextDefault center bold textColor={currentTheme.fontMainColor}>3D</TextDefault>
+              <TextDefault center bold textColor={currentTheme.fontMainColor}>
+                3D
+              </TextDefault>
             </TouchableOpacity>
-            
+
             <TouchableOpacity
               style={styles(currentTheme).zoomButton}
               onPress={() => {
                 if (mapRef.current) {
-                  // Return to top-down view
-                  mapRef.current.animateCamera({
-                    center: {
-                      latitude: selectedValue.latitude,
-                      longitude: selectedValue.longitude
+                  mapRef.current.animateCamera(
+                    {
+                      center: {
+                        latitude: selectedValue.latitude,
+                        longitude: selectedValue.longitude
+                      },
+                      pitch: 0,
+                      zoom: 17,
+                      heading: 0
                     },
-                    pitch: 0, // Top-down view
-                    zoom: 17,
-                    heading: 0
-                  }, { duration: 1000 })
+                    { duration: 1000 }
+                  )
                 }
               }}
             >
-              <TextDefault center bold textColor={currentTheme.fontMainColor}>2D</TextDefault>
-            </TouchableOpacity>
-          </View>
-        </View>
-        
-        <View style={styles(currentTheme).container2}>
-          <TextDefault
-            textColor={currentTheme.newFontcolor}
-            H3
-            bolder
-            isRTL
-            style={styles().addressHeading}
-          >
-            {t('addAddress')}
-          </TextDefault>
-          <CityModal
-            theme={currentTheme}
-            setCityModalVisible={setCityModalVisible}
-            selectedValue={selectedValue.city}
-            cityModalVisible={cityModalVisible}
-            onSelect={onSelectCity}
-            t={t}
-          />
-
-          <View style={[styles(currentTheme).textInput]}>
-            <TouchableOpacity onPress={() => setSearchModalVisible(true)}>
-              <TextDefault textColor={currentTheme.newFontcolor} isRTL>
-                {selectedValue.address || t('address')}
+              <TextDefault center bold textColor={currentTheme.fontMainColor}>
+                2D
               </TextDefault>
             </TouchableOpacity>
           </View>
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={styles(currentTheme).emptyButton}
-            onPress={onSelectLocation}
-            disabled={!selectedValue.address || !selectedValue.city}
+        </View>
+
+        <View style={styles(currentTheme).container2}>
+          <ScrollView
+            keyboardShouldPersistTaps='handled'
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
           >
-            <TextDefault textColor={currentTheme.buttonText} center H5>
-              {t('saveBtn')}
-            </TextDefault>
-          </TouchableOpacity>
+            <View>
+              <TextDefault
+                textColor={currentTheme.newFontcolor}
+                H3
+                bolder
+                isRTL
+                style={styles().addressHeading}
+              >
+                {id ? t('editAddress') : t('addAddress')}
+              </TextDefault>
+
+              {locationNotice
+                ? (
+                  <TextDefault style={styles(currentTheme).noticeText} isRTL>
+                    {locationNotice}
+                  </TextDefault>
+                  )
+                : null}
+
+              <CityModal
+                theme={currentTheme}
+                setCityModalVisible={setCityModalVisible}
+                selectedValue={selectedValue.city}
+                cityModalVisible={cityModalVisible}
+                onSelect={onSelectCity}
+                t={t}
+              />
+
+              <View
+                style={[
+                  styles(currentTheme).textInput,
+                  addressError
+                    ? { borderColor: currentTheme.textErrorColor || '#EF4444' }
+                    : null
+                ]}
+              >
+                <TextInput
+                  style={styles(currentTheme).addressTextInput}
+                  placeholder={t('deliveryAddress') || t('address')}
+                  placeholderTextColor={currentTheme.fontSecondColor || '#9CA3AF'}
+                  value={selectedValue.address}
+                  onChangeText={(text) => {
+                    isManualEditRef.current = true
+                    setSelectedValue((prev) => ({ ...prev, address: text }))
+                    if (text.trim()) setAddressError('')
+                  }}
+                  multiline={false}
+                  returnKeyType='done'
+                  maxLength={500}
+                />
+                <TouchableOpacity
+                  style={styles(currentTheme).searchIconBtn}
+                  onPress={() => setSearchModalVisible(true)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons
+                    name='search'
+                    size={20}
+                    color={currentTheme.newIconColor}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              {addressError
+                ? (
+                  <TextDefault style={styles(currentTheme).errorText} isRTL>
+                    {addressError}
+                  </TextDefault>
+                  )
+                : null}
+            </View>
+
+            <TouchableOpacity
+              activeOpacity={0.7}
+              style={[
+                styles(currentTheme).emptyButton,
+                !selectedValue.address.trim() ? { opacity: 0.6 } : null
+              ]}
+              onPress={onSelectLocation}
+            >
+              <TextDefault textColor={currentTheme.buttonText} center H5 bold>
+                {t('saveBtn')}
+              </TextDefault>
+            </TouchableOpacity>
+          </ScrollView>
+
           <SearchModal
             visible={searchModalVisible}
             onClose={() => setSearchModalVisible(false)}
             onSubmit={(description, coords) => {
               setSearchModalVisible(false)
-              setCoordinates({
+              isManualEditRef.current = true
+              setAddressError('')
+              setSelectedValue((prev) => ({
+                ...prev,
+                address: description || prev.address,
                 latitude: coords.lat,
                 longitude: coords.lng
-              }, false) // Don't tilt when searching
+              }))
+              setCoordinates(
+                {
+                  latitude: coords.lat,
+                  longitude: coords.lng
+                },
+                false
+              )
             }}
           />
         </View>
         <View style={{ paddingBottom: inset.bottom }} />
       </View>
-    </>
+    </KeyboardAvoidingView>
   )
 }
 

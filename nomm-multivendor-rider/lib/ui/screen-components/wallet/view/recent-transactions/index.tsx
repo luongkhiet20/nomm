@@ -40,14 +40,14 @@ export default function RecentTransaction({
           }
           color={
             transaction.status === "TRANSFERRED"
-              ? "#90E36D"
+              ? "#16A34A"
               : transaction.status === "PAID"
-                ? "orange"
+                ? "#F59E0B"
                 : transaction.status === "CANCELLED"
-                  ? "red"
+                  ? "#DC2626"
                   : transaction.status === "REQUESTED"
-                    ? "#0EA5E9"
-                    : "arrow-down-circle"
+                    ? "#0284C7"
+                    : appTheme.fontSecondColor
           }
         />
         <View className="flex flex-col justify-between gap-1">

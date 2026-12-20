@@ -86,8 +86,8 @@ function CartAddresses(props) {
 
   const addAddress = () => {
     props.navigation.navigate('AddNewAddress', {
-      longitude: +location.longitude,
-      latitude: +location.latitude,
+      longitude: location?.longitude != null ? +location.longitude : undefined,
+      latitude: location?.latitude != null ? +location.latitude : undefined,
       prevScreen: 'CartAddress'
     })
   }
@@ -163,10 +163,14 @@ function CartAddresses(props) {
                     hitSlop={8}
                     style={styles(currentTheme).editButton}
                     onPress={() => {
-                      const [longitude, latitude] = address.location.coordinates
+                      const [longitude, latitude] = address.location?.coordinates || [0, 0]
                       props.navigation.navigate('AddNewAddress', {
+                        id: address._id,
                         longitude: +longitude,
                         latitude: +latitude,
+                        deliveryAddress: address.deliveryAddress,
+                        label: address.label,
+                        details: address.details,
                         prevScreen: 'CartAddress'
                       })
                     }}

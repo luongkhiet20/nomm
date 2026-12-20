@@ -14,6 +14,8 @@ const Coupon = require('./Coupon')
 const { Offer, Section, Banner } = require('./Marketing')
 const { SupportTicket, TicketMessage, Activity } = require('./Support')
 const { Configuration, Tax, Tip, AppVersion, CountryCity } = require('./SystemConfig')
+const { WithdrawRequest, Earning, TransactionHistory } = require('./Finance')
+const { Notification, AuditLog, Cart } = require('./Operations')
 
 module.exports = {
   User,
@@ -39,5 +41,11 @@ module.exports = {
   Tax,
   Tip,
   AppVersion,
-  CountryCity
+  CountryCity,
+  WithdrawRequest,
+  Earning,
+  TransactionHistory,
+  Notification,
+  AuditLog,
+  Cart
 }

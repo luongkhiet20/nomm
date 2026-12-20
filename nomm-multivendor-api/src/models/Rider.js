@@ -14,6 +14,35 @@ const riderSchema = new mongoose.Schema(
     available: { type: Boolean, default: true, index: true },
     isActive: { type: Boolean, default: true, index: true },
     accountNumber: { type: String, default: '' },
+    bussinessDetails: {
+      bankName: { type: String, trim: true, default: '' },
+      accountName: { type: String, trim: true, default: '' },
+      accountCode: { type: String, trim: true, default: '' },
+      accountNumber: { type: String, trim: true, default: '' },
+      bussinessRegNo: { type: String, trim: true, default: '' },
+      companyRegNo: { type: String, trim: true, default: '' },
+      taxRate: { type: Number, default: 0, min: 0 }
+    },
+    licenseDetails: {
+      number: { type: String, trim: true, default: '' },
+      expiryDate: { type: Date, default: null },
+      image: { type: String, default: '' }
+    },
+    vehicleDetails: {
+      number: { type: String, trim: true, default: '' },
+      image: { type: String, default: '' }
+    },
+    workSchedule: {
+      type: [
+        {
+          day: { type: String, enum: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] },
+          enabled: { type: Boolean, default: true },
+          slots: [{ startTime: String, endTime: String }]
+        }
+      ],
+      default: []
+    },
+    assigned: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Order' }],
     currentWalletAmount: { type: Number, default: 0, min: 0 },
     totalWalletAmount: { type: Number, default: 0, min: 0 },
     withdrawnWalletAmount: { type: Number, default: 0, min: 0 },

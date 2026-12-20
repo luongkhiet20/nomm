@@ -66,7 +66,7 @@ const lightColors = Object.freeze({
   success: '#16A34A',
   warning: '#F59E0B',
   danger: '#DC2626',
-  info: '#D84315'
+  info: '#0284C7'
 })
 
 const darkColors = Object.freeze({
@@ -87,7 +87,7 @@ const darkColors = Object.freeze({
   success: '#16A34A',
   warning: '#FBBF24',
   danger: '#DC2626',
-  info: '#FF9E5E'
+  info: '#38BDF8'
 })
 
 export const resolveMultivendorTokens = (themeName, legacyTheme = {}) => {

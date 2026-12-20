@@ -5,7 +5,7 @@ import { ThemeProvider } from 'next-themes';
 
 // ✅ Add metadata export for favicon
 export const metadata = {
-  title: 'Nomm Admin Dashboard',
+  title: 'nomm Admin Dashboard',
   icons: {
     icon: '/favsicons.png',
     // You can add more like:

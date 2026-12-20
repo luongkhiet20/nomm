@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Nomm Store",
+    "name": "nomm Store",
     "slug": "nomm-multivendor-restaurant",
-    "description": "Nomm Store is a restaurant and merchant management app built in React Native using Expo for iOS and Android.",
+    "description": "nomm Store is a restaurant and merchant management app built in React Native using Expo for iOS and Android.",
     "version": "1.0.86",
     "orientation": "portrait",
     "icon": "./lib/assets/images/icon.png",
@@ -15,7 +15,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#f4f8f5",
+          "backgroundColor": "#FFF8F1",
           "image": "./lib/assets/images/splashTransparent.png",
           "imageWidth": 1,
           "resizeMode": "contain",

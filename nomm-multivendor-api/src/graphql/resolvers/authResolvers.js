@@ -14,6 +14,23 @@ const generateOtpCode = () => String(crypto.randomInt(100000, 999999))
 
 const hashOtp = (otp) => crypto.createHash('sha256').update(String(otp)).digest('hex')
 
+const parseCoordinate = (value, min, max, fieldName) => {
+  if (value === undefined || value === null || String(value).trim() === '') {
+    return null
+  }
+  const num = Number(value)
+  if (!Number.isFinite(num) || num < min || num > max) {
+    throw new GraphQLError(`Invalid ${fieldName}. Must be a number between ${min} and ${max}.`, {
+      extensions: { code: 'BAD_USER_INPUT' }
+    })
+  }
+  return num
+}
+
+const normalizeAddressText = (value = '') => String(value).trim().replace(/\s+/g, ' ').toLowerCase()
+
+const isSameCoordinate = (a, b) => Math.abs(Number(a) - Number(b)) < 0.0001
+
 const authResolvers = {
   Query: {
     users: async (_, __, context) => {
@@ -333,31 +350,95 @@ const authResolvers = {
 
     createAddress: async (_, { addressInput }, context) => {
       requireAuth(context)
+      if (!addressInput || typeof addressInput !== 'object') {
+        throw new GraphQLError('Address input is required', {
+          extensions: { code: 'BAD_USER_INPUT' }
+        })
+      }
+
+      const deliveryAddress = String(addressInput.deliveryAddress || '').trim()
+      if (!deliveryAddress) {
+        throw new GraphQLError('Delivery address is required', {
+          extensions: { code: 'BAD_USER_INPUT' }
+        })
+      }
+      if (deliveryAddress.length > 500) {
+        throw new GraphQLError('Delivery address is too long (max 500 characters)', {
+          extensions: { code: 'BAD_USER_INPUT' }
+        })
+      }
+
+      const label = String(addressInput.label || 'Home').trim().slice(0, 50) || 'Home'
+      const details = String(addressInput.details || '').trim().slice(0, 300)
+
+      const parsedLng = parseCoordinate(addressInput.longitude, -180, 180, 'longitude')
+      const parsedLat = parseCoordinate(addressInput.latitude, -90, 90, 'latitude')
+      if ((parsedLng === null) !== (parsedLat === null)) {
+        throw new GraphQLError('Both latitude and longitude must be provided together', {
+          extensions: { code: 'BAD_USER_INPUT' }
+        })
+      }
+      const coordinates = parsedLng !== null && parsedLat !== null ? [parsedLng, parsedLat] : [0, 0]
+
       const user = await User.findById(context.userId)
       if (!user) throw new GraphQLError('User not found', { extensions: { code: 'UNAUTHENTICATED' } })
+
+      const normAddr = normalizeAddressText(deliveryAddress)
+      const normLabel = normalizeAddressText(label)
+      const normDetails = normalizeAddressText(details)
+
+      const existingDuplicate = user.addresses.find((a) => {
+        const coords = a.location?.coordinates || [0, 0]
+        return (
+          normalizeAddressText(a.deliveryAddress) === normAddr &&
+          normalizeAddressText(a.label) === normLabel &&
+          normalizeAddressText(a.details) === normDetails &&
+          isSameCoordinate(coords[0], coordinates[0]) &&
+          isSameCoordinate(coords[1], coordinates[1])
+        )
+      })
 
       user.addresses.forEach((a) => {
         a.selected = false
       })
-      user.addresses.push({
-        label: addressInput.label || 'Home',
-        deliveryAddress: addressInput.deliveryAddress,
-        details: addressInput.details || '',
-        location: {
-          type: 'Point',
-          coordinates: [
-            Number(addressInput.longitude) || 0,
-            Number(addressInput.latitude) || 0
-          ]
-        },
-        selected: true
-      })
-      await user.save()
+
+      if (existingDuplicate) {
+        existingDuplicate.selected = true
+      } else {
+        user.addresses.push({
+          label,
+          deliveryAddress,
+          details,
+          location: {
+            type: 'Point',
+            coordinates
+          },
+          selected: true
+        })
+      }
+
+      try {
+        await user.save()
+      } catch (err) {
+        if (err.name === 'ValidationError' || err.name === 'CastError') {
+          throw new GraphQLError(err.message || 'Invalid address data', {
+            extensions: { code: 'BAD_USER_INPUT' }
+          })
+        }
+        throw err
+      }
       return user
     },
 
     editAddress: async (_, { addressInput }, context) => {
       requireAuth(context)
+      if (!addressInput || typeof addressInput !== 'object') {
+        throw new GraphQLError('Address input is required', {
+          extensions: { code: 'BAD_USER_INPUT' }
+        })
+      }
+      assertValidObjectId(addressInput._id, 'address ID')
+
       const user = await User.findById(context.userId)
       if (!user) throw new GraphQLError('User not found', { extensions: { code: 'UNAUTHENTICATED' } })
 
@@ -365,16 +446,59 @@ const authResolvers = {
       if (!addr) {
         throw new GraphQLError('Address not found', { extensions: { code: 'BAD_USER_INPUT' } })
       }
-      addr.label = addressInput.label ?? addr.label
-      addr.deliveryAddress = addressInput.deliveryAddress ?? addr.deliveryAddress
-      addr.details = addressInput.details ?? addr.details
-      if (addressInput.longitude !== undefined && addressInput.latitude !== undefined) {
+
+      if (addressInput.deliveryAddress !== undefined) {
+        const deliveryAddress = String(addressInput.deliveryAddress || '').trim()
+        if (!deliveryAddress) {
+          throw new GraphQLError('Delivery address is required', {
+            extensions: { code: 'BAD_USER_INPUT' }
+          })
+        }
+        if (deliveryAddress.length > 500) {
+          throw new GraphQLError('Delivery address is too long (max 500 characters)', {
+            extensions: { code: 'BAD_USER_INPUT' }
+          })
+        }
+        addr.deliveryAddress = deliveryAddress
+      }
+
+      if (addressInput.label !== undefined) {
+        const label = String(addressInput.label || '').trim().slice(0, 50)
+        if (label) addr.label = label
+      }
+
+      if (addressInput.details !== undefined) {
+        addr.details = String(addressInput.details || '').trim().slice(0, 300)
+      }
+
+      if (addressInput.longitude !== undefined || addressInput.latitude !== undefined) {
+        const parsedLng = parseCoordinate(addressInput.longitude, -180, 180, 'longitude')
+        const parsedLat = parseCoordinate(addressInput.latitude, -90, 90, 'latitude')
+        if (parsedLng === null || parsedLat === null) {
+          throw new GraphQLError('Both latitude and longitude must be valid numbers', {
+            extensions: { code: 'BAD_USER_INPUT' }
+          })
+        }
         addr.location = {
           type: 'Point',
-          coordinates: [Number(addressInput.longitude) || 0, Number(addressInput.latitude) || 0]
+          coordinates: [parsedLng, parsedLat]
         }
       }
-      await user.save()
+
+      user.addresses.forEach((a) => {
+        a.selected = String(a._id) === String(addr._id)
+      })
+
+      try {
+        await user.save()
+      } catch (err) {
+        if (err.name === 'ValidationError' || err.name === 'CastError') {
+          throw new GraphQLError(err.message || 'Invalid address data', {
+            extensions: { code: 'BAD_USER_INPUT' }
+          })
+        }
+        throw err
+      }
       return user
     },
 

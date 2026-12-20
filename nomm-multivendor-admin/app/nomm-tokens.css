@@ -1,0 +1,97 @@
+/* ============================================================================
+ * AUTO-GENERATED from packages/nomm-design-tokens/nomm-colors.json
+ * Run: node packages/nomm-design-tokens/scripts/generate.mjs
+ * Do not edit manually.
+ * ============================================================================ */
+
+:root {
+  --nomm-brand-primary: #FF6B00;
+  --nomm-brand-on-primary: #FFFFFF;
+  --nomm-brand-primary-dark: #D84315;
+  --nomm-brand-primary-light: #FFF3E0;
+  --nomm-brand-secondary: #FFA921;
+  --nomm-background-default: #FFF8F1;
+  --nomm-background-surface: #FFFFFF;
+  --nomm-background-elevated: #FFFFFF;
+  --nomm-background-subtle: #FFF3E0;
+  --nomm-background-overlay: rgba(0, 0, 0, 0.46);
+  --nomm-text-primary: #1A1A1A;
+  --nomm-text-secondary: #6B7280;
+  --nomm-text-tertiary: #9CA3AF;
+  --nomm-text-disabled: #6B7280;
+  --nomm-text-on-primary: #FFFFFF;
+  --nomm-text-on-danger: #FFFFFF;
+  --nomm-border-default: #F0E0D2;
+  --nomm-border-light: #F5E6D8;
+  --nomm-border-strong: #E4CCB6;
+  --nomm-border-focus: #FF6B00;
+  --nomm-status-success: #16A34A;
+  --nomm-status-warning: #F59E0B;
+  --nomm-status-warning-subtle: #FFF3E0;
+  --nomm-status-error: #DC2626;
+  --nomm-status-error-subtle: rgba(220, 38, 38, 0.08);
+  --nomm-status-error-border: rgba(220, 38, 38, 0.20);
+  --nomm-status-info: #0284C7;
+  --nomm-status-info-subtle: #E0F2FE;
+  --nomm-interactive-button-primary-bg: #FF6B00;
+  --nomm-interactive-button-primary-text: #FFFFFF;
+  --nomm-interactive-button-primary-hover: #D84315;
+  --nomm-interactive-button-secondary-bg: #FFF3E0;
+  --nomm-interactive-button-secondary-text: #D84315;
+  --nomm-interactive-active: #FF6B00;
+  --nomm-interactive-inactive: #6B7280;
+  --nomm-interactive-disabled-bg: #D1D5DB;
+  --nomm-interactive-disabled-text: #6B7280;
+  --nomm-skeleton-base: #F5E6D8;
+  --nomm-skeleton-highlight: #FFF8F1;
+  --primary-color: #FF6B00;
+  --primary-dark: #D84315;
+  --primary-light: #FFF3E0;
+  --secondary-color: #FFA921;
+}
+
+.dark {
+  --nomm-brand-primary: #FF6B00;
+  --nomm-brand-on-primary: #FFFFFF;
+  --nomm-brand-primary-dark: #FF9E5E;
+  --nomm-brand-primary-light: #2E1B0E;
+  --nomm-brand-secondary: #FFA921;
+  --nomm-background-default: #000000;
+  --nomm-background-surface: #18181B;
+  --nomm-background-elevated: #27272A;
+  --nomm-background-subtle: #202024;
+  --nomm-background-overlay: rgba(0, 0, 0, 0.72);
+  --nomm-text-primary: #FAFAFA;
+  --nomm-text-secondary: #D4D4D8;
+  --nomm-text-tertiary: #A1A1AA;
+  --nomm-text-disabled: #71717A;
+  --nomm-text-on-primary: #FFFFFF;
+  --nomm-text-on-danger: #FFFFFF;
+  --nomm-border-default: #3F3F46;
+  --nomm-border-light: rgba(161, 161, 170, 0.22);
+  --nomm-border-strong: rgba(161, 161, 170, 0.34);
+  --nomm-border-focus: #FF6B00;
+  --nomm-status-success: #16A34A;
+  --nomm-status-warning: #FBBF24;
+  --nomm-status-warning-subtle: rgba(251, 191, 36, 0.12);
+  --nomm-status-error: #DC2626;
+  --nomm-status-error-subtle: rgba(220, 38, 38, 0.14);
+  --nomm-status-error-border: rgba(220, 38, 38, 0.28);
+  --nomm-status-info: #38BDF8;
+  --nomm-status-info-subtle: rgba(56, 189, 248, 0.14);
+  --nomm-interactive-button-primary-bg: #FF6B00;
+  --nomm-interactive-button-primary-text: #FFFFFF;
+  --nomm-interactive-button-primary-hover: #E65F00;
+  --nomm-interactive-button-secondary-bg: #2E1B0E;
+  --nomm-interactive-button-secondary-text: #FF9E5E;
+  --nomm-interactive-active: #FF6B00;
+  --nomm-interactive-inactive: #A1A1AA;
+  --nomm-interactive-disabled-bg: #3F3F46;
+  --nomm-interactive-disabled-text: #A1A1AA;
+  --nomm-skeleton-base: #202024;
+  --nomm-skeleton-highlight: #2B2B30;
+  --primary-color: #FF6B00;
+  --primary-dark: #FF9E5E;
+  --primary-light: #2E1B0E;
+  --secondary-color: #FFA921;
+}

@@ -33,7 +33,6 @@ import Restaurant from '../screens/Restaurant/Restaurant'
 import About from '../screens/About'
 import SelectLocation from '../screens/SelectLocation'
 import AddNewAddress from '../screens/SelectLocation/AddNewAddress'
-import CurrentLocation from '../screens/CurrentLocation'
 import ThemeContext from '../ui/ThemeContext/ThemeContext'
 import { theme } from '../utils/themeColors'
 import screenOptions from './screenOptions'
@@ -68,7 +67,6 @@ import ModeProfileTab from '../components/VendorModeToggle/ModeProfileTab'
 import useMultivendorTheme from '../ui/designSystem/useMultivendorTheme'
 
 const NavigationStack = createStackNavigator()
-const Location = createStackNavigator()
 const Tab = createBottomTabNavigator()
 const MultiVendorProfileTab = props => (
   <ModeProfileTab
@@ -246,29 +244,6 @@ function MainNavigator() {
   )
 }
 
-function LocationStack() {
-  return (
-    <Location.Navigator>
-      <Location.Screen name='CurrentLocation' component={CurrentLocation} options={{ header: () => null }} />
-      <Location.Screen name='SelectLocation' component={SelectLocation} />
-      <Location.Screen name='AddNewAddress' component={AddNewAddress} options={SLIDE_RIGHT_WITH_CURVE_ANIM} />
-      {/* Must be a Location.Screen — a child of the Location navigator must be
-          that navigator's own Screen, otherwise 'Main' is never registered here
-          and navigation.navigate('Main') throws "No navigator for screen 'Main'"
-          after address selection / OTP (QUAL-001). */}
-      <Location.Screen
-        name='Main'
-        component={BottomTabNavigator}
-        options={{
-          headerShown: false,
-          gestureDirection: 'vertical-inverted',
-          cardStyleInterpolator: CardStyleInterpolators.forScaleFromCenterAndroid
-        }}
-      />
-    </Location.Navigator>
-  )
-}
-
 function BottomTabNavigator() {
   const themeContext = useContext(ThemeContext)
   const currentTheme = theme[themeContext.ThemeValue]
@@ -376,12 +351,11 @@ function BottomTabNavigator() {
 function AppContainer() {
   const themeContext = useContext(ThemeContext)
   const currentTheme = theme[themeContext.ThemeValue]
-  const { permissionState, setPermissionState, location, isLocationLoaded } = useContext(LocationContext)
+  const { isLocationLoaded } = useContext(LocationContext)
   const configuration = useContext(ConfigurationContext)
   const { isLoggedIn } = useContext(UserContext)
   const lastNotificationResponse = Notifications.useLastNotificationResponse()
   const isConfigurationLoaded = configuration?.isConfigurationLoaded
-  const enableCustomerDemoMode = !!configuration?.enableCustomerDemoMode
 
   // React Navigation's DefaultTheme paints the scene background white. During a
   // scale/zoom push transition (e.g. Discovery -> Restaurant) the area around
@@ -394,8 +368,6 @@ function AppContainer() {
       background: currentTheme.themeBackground
     }
   }
-
-  const [isLoadingPermission, setIsLoadingPermission] = React.useState(true)
 
   const handleNotification = useCallback(
     async (response) => {
@@ -422,24 +394,6 @@ function AppContainer() {
     []
   )
 
-  // Handlers
-  const init = async () => {
-    try {
-      const Location = await import('expo-location')
-      const permission_state = await Location.getForegroundPermissionsAsync()
-      console.log({permission_state})
-
-      setPermissionState(permission_state)
-      setIsLoadingPermission(false)
-    } finally {
-      setIsLoadingPermission(false)
-    }
-  }
-
-  useEffect(() => {
-    init()
-  }, [])
-
   useEffect(() => {
     if (lastNotificationResponse && lastNotificationResponse.notification.request.content.data?.type === 'order' && lastNotificationResponse.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER) {
       handleNotification(lastNotificationResponse)
@@ -453,7 +407,7 @@ function AppContainer() {
     })
   }, [])
 
-  if (isLoadingPermission || !isConfigurationLoaded || !isLocationLoaded) {
+  if (!isConfigurationLoaded || !isLocationLoaded) {
     return (
       <View
         style={{
@@ -467,9 +421,6 @@ function AppContainer() {
       </View>
     )
   }
-  const shouldShowLocationStack = enableCustomerDemoMode
-    ? !location
-    : !permissionState?.granted || !location
 
   return (
     <SafeAreaProvider>
@@ -480,10 +431,7 @@ function AppContainer() {
           navigationService.setGlobalRef(ref)
         }}
       >
-        {shouldShowLocationStack ? <LocationStack /> : <MainNavigator key={isLoggedIn ? 'authed' : 'guest'} />}
-
-        {/* {<LocationStack />}
-        <MainNavigator /> */}
+        <MainNavigator key={isLoggedIn ? 'authed' : 'guest'} />
       </NavigationContainer>
     </SafeAreaProvider>
   )

@@ -16,7 +16,7 @@ const interfaceFont = Inter({
 });
 
 export const metadata = {
-  title: "Nomm Multivendor",
+  title: "nomm",
   manifest: "/manifest.json",
 };
 
@@ -73,7 +73,7 @@ export default async function RootLayout({
         </Script>
 
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#75D04B" />
+        <meta name="theme-color" content="#FF6B00" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 

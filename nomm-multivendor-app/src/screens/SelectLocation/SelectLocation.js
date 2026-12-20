@@ -71,10 +71,10 @@ export default function SelectLocation(props) {
         iconColor: currentTheme.newIconColor,
         lineColor: currentTheme.newIconColor,
         setCurrentLocation,
-        locationPrevScreen : props?.route?.params?.prevScreen
+        locationPrevScreen: props?.route?.params?.prevScreen
       })
     )
-  })
+  }, [navigation, currentTheme, props?.route?.params?.prevScreen, t])
 
 
   StatusBar.setBarStyle('dark-content')
@@ -191,6 +191,28 @@ export default function SelectLocation(props) {
 
             <TextDefault textColor={currentTheme.newFontcolor} H5 bold>
               {t('browseCities')}
+            </TextDefault>
+          </TouchableOpacity>
+
+          <View style={styles(currentTheme).line} />
+
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={styles(currentTheme).button}
+            onPress={() =>
+              navigation.navigate('AddNewAddress', {
+                latitude: coordinates.latitude,
+                longitude: coordinates.longitude,
+                prevScreen: props?.route?.params?.prevScreen || null
+              })
+            }
+          >
+            <View style={styles(currentTheme).icon}>
+              <Feather name='edit-3' size={18} color='black' />
+            </View>
+
+            <TextDefault textColor={currentTheme.newFontcolor} H5 bold>
+              {t('addAddress')}
             </TextDefault>
           </TouchableOpacity>
 

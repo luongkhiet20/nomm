@@ -48,7 +48,7 @@ const RETRY_DELAYS_MS = [750, 2000, 5000]
 const defaultConfiguration = {
   appGroupId: 'group.com.nomm.multivendor.shared',
   appScheme: 'nommmultivendor',
-  brandName: 'Nomm',
+  brandName: 'nomm',
   primaryColor: '#FF6B00',
   accentColor: '#D84315',
   logoResourceName: 'enatega_logo',

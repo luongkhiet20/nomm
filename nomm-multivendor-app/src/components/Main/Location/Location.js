@@ -27,13 +27,17 @@ function Location({
   let translatedLabel
   if (location?.label === 'Current Location') {
     translatedLabel = t('currentLocation')
+  } else if (location?.label) {
+    translatedLabel = t(location.label)
   } else {
-    translatedLabel = t(location?.label)
+    translatedLabel = t('selectLocation')
   }
   const translatedAddress =
-    location?.deliveryAddress === 'Current Location'
-      ? t('currentLocation')
-      : location?.deliveryAddress
+    !location?.deliveryAddress
+      ? t('selectLocation')
+      : location.deliveryAddress === 'Current Location'
+        ? t('currentLocation')
+        : location.deliveryAddress
   const onLocationPress = (event) => {
 
     if (screenName === 'checkout') {

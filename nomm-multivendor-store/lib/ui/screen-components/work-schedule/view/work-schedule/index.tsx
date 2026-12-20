@@ -189,6 +189,6 @@ const style = StyleSheet.create({
   },
   tappedSlot: {
     borderWidth: 1,
-    borderColor: "#22c55e",
+    borderColor: "#FF6B00",
   },
 });

@@ -155,7 +155,7 @@ function GoogleMapTrackingComponent({
           <Polyline
             path={route}
             options={{
-              strokeColor: "#5AC12F",
+              strokeColor: "#FF6B00",
               strokeOpacity: 0.9,
               strokeWeight: 5,
               zIndex: 10,

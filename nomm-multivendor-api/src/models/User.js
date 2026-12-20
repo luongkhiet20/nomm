@@ -38,6 +38,12 @@ const userSchema = new mongoose.Schema(
       default: 'default'
     },
     isActive: { type: Boolean, default: true },
+    status: {
+      type: String,
+      enum: ['active', 'blocked', 'deactivated'],
+      default: 'active'
+    },
+    notes: { type: String, default: '' },
     notificationToken: { type: String, default: null },
     isOrderNotification: { type: Boolean, default: true },
     isOfferNotification: { type: Boolean, default: true },

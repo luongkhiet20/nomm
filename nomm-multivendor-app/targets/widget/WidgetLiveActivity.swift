@@ -2,8 +2,8 @@ import ActivityKit
 import WidgetKit
 import SwiftUI
 
-private let enategaGreen = Color(red: 0.56, green: 0.89, blue: 0.43)
-private let enategaAccent = Color(red: 1.0, green: 0.66, blue: 0.13)
+private let enategaGreen = Color(red: 1.0, green: 0.42, blue: 0.0)
+private let enategaAccent = Color(red: 0.85, green: 0.26, blue: 0.08)
 private let enategaNavy = Color(red: 0.04, green: 0.07, blue: 0.15)
 private let muted = Color(red: 0.43, green: 0.44, blue: 0.47)
 
@@ -105,7 +105,7 @@ private struct EnategaLogo: View {
       .scaledToFill()
       .frame(width: compact ? 76 : 112, height: compact ? 24 : 32, alignment: .leading)
       .clipped()
-      .accessibilityLabel("Nomm")
+      .accessibilityLabel("nomm")
   }
 }
 

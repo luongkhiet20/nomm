@@ -26,26 +26,26 @@ const styles = (props = null) =>
     },
     container2: {
       flex: 1,
-      height: '90%',
       overflow: 'visible',
-      justifyContent: 'space-around',
-      borderTopLeftRadius: scale(30),
-      borderTopRightRadius: scale(30),
-      backgroundColor:props !==null ? props?.cardBackground : '#f5f5f5',
+      borderTopLeftRadius: scale(24),
+      borderTopRightRadius: scale(24),
+      backgroundColor: props !== null ? props?.cardBackground : '#f5f5f5',
       borderWidth: scale(1),
-      borderColor: props !==null ? props?.customBorder : 'transparent',
-      padding: scale(25)
+      borderColor: props !== null ? props?.customBorder : 'transparent',
+      paddingHorizontal: scale(20),
+      paddingTop: scale(18),
+      paddingBottom: scale(20)
     },
     heading: {
       ...alignment.MBlarge,
       ...props?.isRTL ? {paddingRight: scale(20)} : {paddingLeft: scale(20)}
     },
     addressHeading: {
-      marginBottom: scale(30)
+      marginBottom: scale(14)
     },
     button: {
       width: '100%',
-      height: '20%',
+      minHeight: scale(48),
       alignItems: 'center',
       display: 'flex',
       flexDirection: props?.isRTL ? 'row-reverse' : 'row',
@@ -58,9 +58,10 @@ const styles = (props = null) =>
       borderWidth: 1,
       borderColor: '#DAD6D6',
       borderRadius: 8,
-      height: '18%',
+      minHeight: scale(46),
       overflow: 'hidden',
-      justifyContent: 'center'
+      justifyContent: 'center',
+      marginBottom: scale(12)
     },
     button1: {
       flexDirection: props?.isRTL ? 'row-reverse' : 'row',
@@ -69,20 +70,62 @@ const styles = (props = null) =>
       padding: 10
     },
     cityField: {
-      color:props != null ? props?.newFontcolor : '#E5E7EB',
+      color: props != null ? props?.newFontcolor : '#E5E7EB'
     },
     icon1: {
       marginLeft: 10
     },
     textInput: {
       width: '100%',
-      height: '22%',
-      justifyContent: 'center',
-      paddingHorizontal: scale(10),
-      marginTop: scale(15),
+      minHeight: scale(50),
+      flexDirection: props?.isRTL ? 'row-reverse' : 'row',
+      alignItems: 'center',
+      paddingHorizontal: scale(12),
+      paddingVertical: scale(6),
       borderWidth: 1,
       borderColor: props != null ? props?.borderBottomColor : '#E5E7EB',
-      borderRadius: scale(8)
+      borderRadius: scale(8),
+      backgroundColor: props != null ? props?.themeBackground : '#FFFFFF'
+    },
+    addressTextInput: {
+      flex: 1,
+      fontSize: scale(14),
+      color: props != null ? props?.newFontcolor : '#111827',
+      paddingVertical: scale(4)
+    },
+    searchIconBtn: {
+      paddingLeft: scale(10),
+      paddingVertical: scale(6),
+      justifyContent: 'center',
+      alignItems: 'center'
+    },
+    errorText: {
+      color: props != null ? props?.textErrorColor || '#EF4444' : '#EF4444',
+      fontSize: scale(12),
+      marginTop: scale(6)
+    },
+    noticeText: {
+      color: props != null ? props?.fontSecondColor || '#6B7280' : '#6B7280',
+      fontSize: scale(12),
+      marginBottom: scale(10)
+    },
+    zoomButtonsContainer: {
+      position: 'absolute',
+      right: scale(12),
+      bottom: scale(28),
+      gap: scale(8),
+      zIndex: 2
+    },
+    zoomButton: {
+      width: scale(38),
+      height: scale(38),
+      borderRadius: scale(19),
+      backgroundColor: props !== null ? props?.cardBackground : '#FFFFFF',
+      borderWidth: 1,
+      borderColor: props !== null ? props?.customBorder : '#E5E7EB',
+      justifyContent: 'center',
+      alignItems: 'center',
+      elevation: 3
     },
     overlay: {
       position: 'absolute',
@@ -109,13 +152,13 @@ const styles = (props = null) =>
       display: 'flex',
       flexDirection: 'row',
       width: '100%',
-      height: '20%',
+      minHeight: scale(48),
       backgroundColor: props !== null ? props?.main : 'transparent',
       justifyContent: 'space-evenly',
       alignItems: 'center',
       alignSelf: 'center',
       borderRadius: scale(28),
-      marginTop: scale(50)
+      marginTop: scale(18)
     },
     mainContainer: {
       width: scale(50),

@@ -37,8 +37,8 @@ function BackButton(props) {
         onPress={() => {
           if (props?.prevScreen) {
             navigation.navigate(props?.prevScreen)
-          } else {
-            console.warn('No prevScreen prop provided')
+          } else if (navigation.canGoBack()) {
+            navigation.goBack()
           }
         }}
       />
